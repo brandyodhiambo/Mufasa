@@ -29,7 +29,23 @@ and then shows a catalogue of every component.
 
 ## Using Mufasa in another project
 
-Mufasa is published as `com.github.brandyodhiambo:mufasa-design-system`.
+Mufasa is published to Maven Central as `io.github.brandyodhiambo:mufasa-design-system`.
+
+### Option 0 — Maven Central
+
+```kotlin
+dependencies {
+    implementation("io.github.brandyodhiambo:mufasa-design-system:2.0.0")
+}
+```
+
+Releasing a new version: create a GitHub release tagged `vX.Y.Z`; the Publish workflow uploads it.
+To publish from your machine instead, put `mavenCentralUsername`, `mavenCentralPassword`,
+`signingInMemoryKey` and `signingInMemoryKeyPassword` in `~/.gradle/gradle.properties` and run:
+
+```bash
+./gradlew :MufasaDesignSystem:publishAndReleaseToMavenCentral --no-configuration-cache
+```
 
 ### Option A — test locally with Maven Local (no GitHub release needed)
 
@@ -55,7 +71,7 @@ Mufasa is published as `com.github.brandyodhiambo:mufasa-design-system`.
 
    ```kotlin
    dependencies {
-       implementation("com.github.brandyodhiambo:mufasa-design-system:2.0.0")
+       implementation("io.github.brandyodhiambo:mufasa-design-system:2.0.0")
    }
    ```
 
@@ -79,8 +95,9 @@ dependencies {
 }
 ```
 
-Check the build log on `https://jitpack.io/#brandyodhiambo/Mufasa` for the exact coordinate
-JitPack assigns to the release.
+Replace `<tag>` with a release tag such as `v2.0.0`. JitPack builds the tag the first time
+someone requests it; you can trigger and watch the build at
+[jitpack.io/#brandyodhiambo/Mufasa](https://jitpack.io/#brandyodhiambo/Mufasa).
 
 ### Requirements
 

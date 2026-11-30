@@ -18,18 +18,18 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Extract Version from Release Tag
         id: vars
-        run: |
-          # Release tags look like v1.0.1 → convert to 1.0.1
-          VERSION="${GITHUB_REF#refs/tags/v}"
-          echo "version_name=$VERSION" >> $GITHUB_OUTPUT
+        run: echo "version_name=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
 
-      - name: Build with Version
+      - name: Publish to Maven Central
         env:
           VERSION_NAME: ${{ steps.vars.outputs.version_name }}
-        run: ./gradlew clean :MufasaDesignSystem:assembleRelease :MufasaDesignSystem:publishToMavenLocal
-
-      - name: Print Version Used
-        run: echo "Published using version ${{ steps.vars.outputs.version_name }}"
-
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: ./gradlew :MufasaDesignSystem:publishAndReleaseToMavenCentral --no-configuration-cache

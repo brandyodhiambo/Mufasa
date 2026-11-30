@@ -4,10 +4,12 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.spotless)
     alias(libs.plugins.ktlint)
-    id("maven-publish")
+    alias(libs.plugins.maven.publish)
 }
 
-val libraryVersion: String = System.getenv("VERSION_NAME") ?: "2.0.0"
+val isJitPackBuild: Boolean = System.getenv("JITPACK") == "true"
+
+val libraryVersion: String = System.getenv("VERSION_NAME") ?: System.getenv("VERSION") ?: "2.0.0"
 
 android {
     namespace = "com.brandyodhiambo.mufasa.designsystem"
@@ -41,12 +43,6 @@ android {
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
-
-    publishing {
-        singleVariant("release") {
-            withSourcesJar()
-        }
-    }
 }
 
 kotlin {
@@ -77,27 +73,42 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
 
-afterEvaluate {
-    publishing {
-        publications {
-            create<MavenPublication>("release") {
-                from(components["release"])
-                groupId = "com.github.brandyodhiambo"
-                artifactId = "mufasa-design-system"
-                version = libraryVersion
+mavenPublishing {
+    publishToMavenCentral()
 
-                pom {
-                    name.set("Mufasa Design System")
-                    description.set("A themeable Jetpack Compose design system with ready-made UI components.")
-                    url.set("https://github.com/brandyodhiambo/Mufasa")
-                    licenses {
-                        license {
-                            name.set("The Apache License, Version 2.0")
-                            url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
-                        }
-                    }
-                }
+    if (project.hasProperty("signingInMemoryKey")) {
+        signAllPublications()
+    }
+
+    coordinates(
+        groupId = if (isJitPackBuild) "com.github.brandyodhiambo" else "io.github.brandyodhiambo",
+        artifactId = "mufasa-design-system",
+        version = libraryVersion,
+    )
+
+    pom {
+        name.set("Mufasa Design System")
+        description.set("A themeable Jetpack Compose design system with ready-made UI components.")
+        inceptionYear.set("2025")
+        url.set("https://github.com/brandyodhiambo/Mufasa")
+        licenses {
+            license {
+                name.set("The Apache License, Version 2.0")
+                url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+                distribution.set("repo")
             }
+        }
+        developers {
+            developer {
+                id.set("brandyodhiambo")
+                name.set("Brandy Odhiambo")
+                url.set("https://github.com/brandyodhiambo")
+            }
+        }
+        scm {
+            url.set("https://github.com/brandyodhiambo/Mufasa")
+            connection.set("scm:git:git://github.com/brandyodhiambo/Mufasa.git")
+            developerConnection.set("scm:git:ssh://git@github.com/brandyodhiambo/Mufasa.git")
         }
     }
 }
