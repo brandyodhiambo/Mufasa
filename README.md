@@ -1,96 +1,188 @@
-# Mufasa Design System 🚀
+# Mufasa Design System
 
-A reusable, themeable Jetpack Compose design system for Android built to power your apps with a consistent UI, theming, and components.
+A themeable Jetpack Compose design system for Android. Mufasa gives you a consistent
+theme (colours, typography, shapes, spacing) and a set of ready-made, customisable
+Material 3 components — including a complete **login screen** you can drop into any app.
 
-Mufasa provides:
-- A flexible theming setup (colors, shapes, typography, spacing)
-- A rich set of reusable components (buttons, FABs, dialogs, navigation bars, drawers, etc.)
-- Light and dark mode support, dynamic overrides, and design-system-wide consistency
+- Built on Material 3, Kotlin 2.3 and the latest Compose BOM
+- Light / dark / follow-system themes, optional Material You dynamic colour
+- Extra semantic colours (success, warning, info) and a spacing scale
+- Every text label is overridable, so components can be translated
+- Accessibility built in: labelled touch targets, headings, live regions and autofill hints
 
-## Features
+## Components
 
-- Theme-first architecture: colors, typography, shapes, and spacing tokens.
-- Reusable Compose components: Buttons, FABs, Alerts, Snackbars, Banners, Navigation Bars, Tabs, Drawers, etc.
-- Light & Dark theme support, with ability to override per-app or per-screen.
-- Easy integration via JitPack  no manual copying or asset duplication.
-- Sample app included  demonstrates all components and theming in action.
+| Group | Components |
+|---|---|
+| Theme | `MufasaTheme`, `MufasaTheme.colorScheme / extendedColors / typography / shapes / spacing`, `MufasaColorPalette` |
+| Buttons | `MufasaButton` (Primary, Secondary, Tonal, Outlined, Text, Destructive · Small/Medium/Large · loading state), `MufasaIconButton`, `MufasaFloatingActionButton`, `MufasaExtendedFloatingActionButton` |
+| Inputs | `MufasaTextField` (outlined / filled), `MufasaPasswordTextField`, `MufasaSearchField`, `MufasaOtpTextField`, `MufasaDropdownField`, `MufasaDatePickerDialog` |
+| Selection | `MufasaCheckbox`, `MufasaRadioButton`, `MufasaRadioGroup`, `MufasaSwitch`, `MufasaFilterChip`, `MufasaAssistChip`, `MufasaSegmentedButtonRow`, `MufasaSlider`, `MufasaRangeSlider` |
+| Feedback | `MufasaAlertDialog`, `MufasaDialog`, `MufasaBanner`, `MufasaSnackbarHost`, `MufasaCircularProgressIndicator`, `MufasaLinearProgressIndicator`, `MufasaFullScreenLoader`, `MufasaSkeleton`, `MufasaEmptyState` |
+| Navigation | `MufasaTopAppBar` (small / center / medium / large), `MufasaBottomNavigationBar`, `MufasaNavigationRail`, `MufasaModalNavigationDrawer`, `MufasaPermanentNavigationDrawer`, `MufasaTabRow` |
+| Layout | `MufasaCard` (filled / elevated / outlined), `MufasaListItem`, `MufasaSectionHeader`, `MufasaDivider`, `MufasaBottomSheet`, `MufasaPullToRefreshBox` |
+| Display | `MufasaAvatar` (image URL with initials fallback), `MufasaStatusBadge`, `MufasaBadgedIcon`, `MufasaIconContainer` |
+| Auth | `MufasaLoginScreen`, `MufasaLoginForm`, `rememberMufasaLoginFormState`, `MufasaValidators`, `MufasaLoginStrings` |
 
+The `app` module is a sample: it opens on the login screen (demo password `mufasa123`)
+and then shows a catalogue of every component.
 
-## Installation
+## Using Mufasa in another project
 
-Add Mufasa to your project via JitPack.
+Mufasa is published as `com.github.brandyodhiambo:mufasa-design-system`.
 
-In your **root** `settings.gradle.kts` (or `settings.gradle`) add:
+### Option A — test locally with Maven Local (no GitHub release needed)
+
+1. In this repo run:
+
+   ```bash
+   ./gradlew :MufasaDesignSystem:publishToMavenLocal
+   ```
+
+2. In the other project's `settings.gradle.kts`, add `mavenLocal()`:
+
+   ```kotlin
+   dependencyResolutionManagement {
+       repositories {
+           google()
+           mavenCentral()
+           mavenLocal()
+       }
+   }
+   ```
+
+3. Add the dependency to the app module:
+
+   ```kotlin
+   dependencies {
+       implementation("com.github.brandyodhiambo:mufasa-design-system:2.0.0")
+   }
+   ```
+
+Re-run step 1 whenever you change the library.
+
+### Option B — JitPack (after pushing a tag / GitHub release)
 
 ```kotlin
+// settings.gradle.kts
 dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        google()
         mavenCentral()
         maven { url = uri("https://jitpack.io") }
     }
 }
+
+// app/build.gradle.kts
+dependencies {
+    implementation("com.github.brandyodhiambo:Mufasa:<tag>")
+}
 ```
 
-In app module or wherever you want to use mufasa add
+Check the build log on `https://jitpack.io/#brandyodhiambo/Mufasa` for the exact coordinate
+JitPack assigns to the release.
+
+### Requirements
+
+- `minSdk` 24 or higher
+- Kotlin Compose compiler plugin (`org.jetbrains.kotlin.plugin.compose`) enabled
+- Java 17
+
+Compose UI, Foundation and Material 3 come in transitively, so you don't need to add them yourself.
+
+## Quick start: the login screen
 
 ```kotlin
-    dependencies { implementation("com.github.brandyodhiambo:Mufasa:1.0.0") }
-```
+import com.brandyodhiambo.mufasa.designsystem.components.auth.MufasaLoginScreen
+import com.brandyodhiambo.mufasa.designsystem.theme.MufasaTheme
 
-## Quick Start
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            MufasaTheme {
+                val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-```kotlin
-@Composable
-fun MyApp() {
-    MufasaAppTheme {
-        Column {
-            MufasaButton(onClick = { TODO() }) {
-                Text("Continue")
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            MufasaFab(
-                onClick = { TODO() }
-            ) {
-                Icon(Icons.Default.Add, contentDescription = "Add")
+                MufasaLoginScreen(
+                    onLoginClick = { credentials ->
+                        viewModel.login(credentials.identifier, credentials.password, credentials.rememberMe)
+                    },
+                    isLoading = uiState.isLoading,
+                    errorMessage = uiState.errorMessage,
+                    onForgotPasswordClick = { /* navigate */ },
+                    onSignUpClick = { /* navigate */ },
+                )
             }
         }
     }
 }
 ```
 
-### Theme Customization
+The screen validates input before calling `onLoginClick` and never talks to a backend —
+your app decides how to authenticate. Optional parts only appear when you pass them:
+
+| Parameter | Effect |
+|---|---|
+| `identifierType` | `Email` (default), `Username` or `PhoneNumber` — sets keyboard, icon, autofill and validation |
+| `logo` | Composable shown above the title |
+| `onForgotPasswordClick` | Shows "Forgot password?" |
+| `onSignUpClick` | Shows "Don't have an account? Sign up" |
+| `onBiometricLoginClick` | Shows a "Sign in with biometrics" button (wire it to `androidx.biometric`) |
+| `socialLoginOptions` + `onSocialLoginClick` | Shows "Continue with …" buttons; pass your own provider logos |
+| `strings` | `MufasaLoginStrings(...)` to rename or translate any text |
+| `identifierValidator`, `passwordValidator` | Custom rules, e.g. `MufasaValidators.allOf(required(), minLength(8))` |
+
+Need only the fields inside your own layout? Use `MufasaLoginForm` with the same parameters.
+
+## Theming
 
 ```kotlin
-val customLightColors = MufasaDefaults.LightColorScheme.copy(
-    primary = Color(0xFF009688),
-    onPrimary = Color.White
-)
-
-val customDarkColors = MufasaDefaults.DarkColorScheme.copy(
-    primary = Color(0xFF009688),
-    onPrimary = Color.White
-)
-
-val customShapes = MufasaShapes(
-    small = RoundedCornerShape(4.dp),
-    medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(24.dp)
-)
-
-MufasaAppTheme(
-    lightColors = customLightColors,
-    darkColors = customDarkColors,
-    shapes = customShapes
+MufasaTheme(
+    themeMode = MufasaThemeMode.System,          // Light, Dark or System
+    useDynamicColor = false,                     // Material You on Android 12+
+    lightColorScheme = MufasaLightColorScheme.copy(primary = Color(0xFF00695C)),
+    darkColorScheme = MufasaDarkColorScheme.copy(primary = Color(0xFF4DB6AC)),
+    typography = MufasaTypography,
+    shapes = MufasaShapes,
+    spacing = MufasaSpacing(large = 20.dp),
 ) {
-    // Your UI here
+    // Read tokens anywhere inside:
+    Text("Hello", color = MufasaTheme.extendedColors.success)
+    Spacer(Modifier.height(MufasaTheme.spacing.large))
 }
 ```
 
-## 🚧 WORK IN PROGRESS 🚧
+## Migrating from 1.x
 
-This library is still in **active development**.  
-Features may be incomplete, unstable, or subject to breaking changes without notice.  
-If you use it, expect frequent updates and API changes.
+Version 2.0 is a clean break. The package moved from `com.brandyodhiambo.mufasadesignsystem`
+to `com.brandyodhiambo.mufasa.designsystem`, and components were renamed:
+
+| 1.x | 2.0 |
+|---|---|
+| `MufasaAppTheme`, `Theme` | `MufasaTheme`, `MufasaThemeMode` |
+| `MufasaDefaults.LightColorScheme` | `MufasaLightColorScheme` |
+| `MufasaShapes(...)` data class | Material `Shapes`; default `MufasaShapes` |
+| `MufasaButtonDefaults.primaryColors()` etc. | `MufasaButton(variant = MufasaButtonVariant.Primary)` |
+| `ContentWithCircularIndicator` | `MufasaButton(isLoading = true, loadingText = …)` |
+| `MufasaFab(variant = …)` | `MufasaFloatingActionButton(size = …)`, `MufasaExtendedFloatingActionButton` |
+| `MufasaOutlinedTextField`, `MufasaTextField` | `MufasaTextField(style = Outlined / Filled)` |
+| `MufasaOtpTextField(otpText, otpCount)` | `MufasaOtpTextField(otpValue, length)` |
+| `MufasaDropdown` | `MufasaDropdownField` |
+| `MufasaDatePicker` | `MufasaDatePickerDialog` |
+| `MufasaAlert` | `MufasaAlertDialog` |
+| `MufasaBottomBar`, `MufasaBottomNavItem` | `MufasaBottomNavigationBar`, `MufasaNavigationItem` |
+| `MufasaModalDrawer`, `MufasaPermanentDrawer` | `MufasaModalNavigationDrawer`, `MufasaPermanentNavigationDrawer` |
+| `MufasaPrimaryTabs`, `MufasaSecondaryTabs` | `MufasaTabRow(style = …)` |
+| `MufasaCenteredTopAppBar` | `MufasaTopAppBar(style = CenterAligned)` |
+| `MufasaListTile` | `MufasaListItem` |
+| `MufasaCircularLoader`, `MufasaLinearLoader` | `MufasaCircularProgressIndicator`, `MufasaLinearProgressIndicator` |
+| `MufasaEmptyStateComponent` | `MufasaEmptyState` |
+| `MufasaBadge` | `MufasaStatusBadge`, `MufasaBadgedIcon` |
+| `MufasaIcon` | `MufasaIconContainer` |
+| `MufasaChip` | `MufasaFilterChip`, `MufasaAssistChip` |
+| `MufasaSurface`, `MufasaDisplayText` | removed — use Material `Surface` / `Text` directly |
+
+## License
+
+Apache License 2.0
