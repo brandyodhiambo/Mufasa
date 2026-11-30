@@ -28,7 +28,7 @@ jobs:
       - name: Build with Version
         env:
           VERSION_NAME: ${{ steps.vars.outputs.version_name }}
-        run: ./gradlew clean assembleRelease publishToMavenLocal
+        run: ./gradlew clean :MufasaDesignSystem:assembleRelease :MufasaDesignSystem:publishToMavenLocal
 
       - name: Print Version Used
         run: echo "Published using version ${{ steps.vars.outputs.version_name }}"

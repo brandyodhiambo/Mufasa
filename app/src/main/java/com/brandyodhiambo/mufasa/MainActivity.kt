@@ -19,34 +19,35 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.brandyodhiambo.mufasa.ui.theme.AppTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.brandyodhiambo.mufasa.designsystem.theme.MufasaTheme
+import com.brandyodhiambo.mufasa.sample.ComponentCatalogScreen
+import com.brandyodhiambo.mufasa.sample.LoginSampleScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            AppTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Column(
-                        modifier = Modifier.padding(innerPadding),
-                    ) { }
-                }
+            MufasaTheme {
+                MufasaSampleApp()
             }
         }
     }
 }
 
-@Preview(showBackground = true)
 @Composable
-fun AppPreview() {
-    AppTheme {
+fun MufasaSampleApp() {
+    var signedInEmail by rememberSaveable { mutableStateOf<String?>(null) }
+    val email = signedInEmail
+
+    if (email == null) {
+        LoginSampleScreen(onSignedIn = { signedInEmail = it })
+    } else {
+        ComponentCatalogScreen(userEmail = email, onSignOut = { signedInEmail = null })
     }
 }
