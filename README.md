@@ -1,5 +1,8 @@
 # Mufasa Design System
 
+[![](https://jitpack.io/v/brandyodhiambo/Mufasa.svg)](https://jitpack.io/#brandyodhiambo/Mufasa)
+
+
 A themeable Jetpack Compose design system for Android. Mufasa gives you a consistent
 theme (colours, typography, shapes, spacing) and a set of ready-made, customisable
 Material 3 components — including a complete **login screen** you can drop into any app.
